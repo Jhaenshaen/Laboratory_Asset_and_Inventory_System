@@ -104,7 +104,7 @@ Laboratory_Asset_and_Inventory_System/
 │   └── gui/
 │       └── main_window.py       # PyQt5 windows (login, tabs, dialogs)
 ├── tests/
-│   └── test_system.py           # Automated tests (44 checks)
+│   └── test_backend.py           # Automated tests (44 checks)
 └── prototype/                   # Earlier console and JSON-based prototype
 ```
 
