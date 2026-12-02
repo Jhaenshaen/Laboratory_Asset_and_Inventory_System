@@ -1,0 +1,74 @@
+import os, sys, traceback
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, ROOT)
+problems = []
+
+
+def step(name, fn):
+    try:
+        fn()
+        print(f"[ OK ] {name}")
+    except Exception as error:
+        print(f"[FAIL] {name}\n       -> {type(error).__name__}: {error}")
+        problems.append(name)
+        traceback.print_exc(limit=3)
+
+
+def check_files():
+    needed = ["main.py", "src/__init__.py", "src/database/__init__.py", "src/database/database.py",
+              "src/database/seed_data.py", "src/models/__init__.py", "src/models/models.py",
+              "src/services/__init__.py", "src/services/lab_service.py",
+              "src/gui/__init__.py", "src/gui/main_window.py"]
+    missing = [f for f in needed if not os.path.exists(os.path.join(ROOT, f))]
+    if missing:
+        raise FileNotFoundError("missing (check spelling, __init__ needs 2 underscores): " + ", ".join(missing))
+    if os.path.exists(os.path.join(ROOT, "src", "main.py")):
+        raise RuntimeError("delete src/main.py (only the root main.py should exist)")
+
+
+def check_gui_file():
+    text = open(os.path.join(ROOT, "src", "gui", "main_window.py"), encoding="utf-8").read()
+    if "from main_window import" in text or "self.data = load_data()" in text:
+        raise RuntimeError("src/gui/main_window.py is the OLD prototype version. Replace it with the new one.")
+
+
+def check_pyqt():
+    from PyQt5.QtWidgets import QApplication  
+
+
+def check_backend():
+    from src.database.database import Database
+    from src.services.lab_service import LabService
+    import tempfile
+    db = Database(os.path.join(tempfile.mkdtemp(), "t.db"))
+    LabService(db).list_staff()
+    db.close()
+
+
+def check_gui_import():
+    from src.gui.main_window import LoginDialog, MainWindow, STYLE  
+
+
+def check_window():
+    from PyQt5.QtWidgets import QApplication, QLabel
+    from PyQt5.QtCore import QTimer
+    app = QApplication.instance() or QApplication(sys.argv)
+    label = QLabel("If you can see this window, PyQt5 works. It closes by itself.")
+    label.resize(480, 80)
+    label.show()
+    QTimer.singleShot(2500, app.quit)
+    app.exec_()
+
+
+print("Python:", sys.executable, sys.version.split()[0], "\n")
+step("1. Project files and names", check_files)
+step("2. gui/main_window.py is the new version", check_gui_file)
+step("3. PyQt5 is installed for THIS Python", check_pyqt)
+step("4. Database + service load", check_backend)
+step("5. GUI file imports", check_gui_import)
+if "3. PyQt5 is installed for THIS Python" not in problems:
+    step("6. A test window opens", check_window)
+
+print("\nAll steps passed. Run main.py now." if not problems else
+      "\nFix the first [FAIL] above, then run this check again.")
