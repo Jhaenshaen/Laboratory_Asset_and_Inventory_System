@@ -1,1 +1,0 @@
-from .lab_service import LabService
