@@ -24,11 +24,15 @@ def clean_email(value):
 
 
 # Check that the value is a whole number and meets the minimum amount.
-def clean_whole_number(value, label, minimum=0):
+def clean_whole_number(value, label, minimum=0, digits=None):
+    text = str(value).strip()
     try:
-        number = int(value)
+        number = int(text)
     except (TypeError, ValueError):
-        raise ValueError(f"{label} must be a integer.")
+        raise ValueError(f"{label} must be an integer.")
+    # Optional exact length, digits 0-9 only (rejects "12_345", "+12345", full-width digits)
+    if digits is not None and not (text.isascii() and text.isdigit() and len(text) == digits):
+        raise ValueError(f"{label} must be exactly {digits} digits.")
     if number < minimum:
         raise ValueError(f"{label} must be at least {minimum}.")
     return number
