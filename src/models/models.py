@@ -28,7 +28,7 @@ def clean_whole_number(value, label, minimum=0):
     try:
         number = int(value)
     except (TypeError, ValueError):
-        raise ValueError(f"{label} must be a whole number.")
+        raise ValueError(f"{label} must be a integer.")
     if number < minimum:
         raise ValueError(f"{label} must be at least {minimum}.")
     return number
