@@ -597,6 +597,8 @@ Although the system provides its main inventory and transaction functions, some 
 - **Limited Search Functionality:** The system has limited search capabilities, making it difficult to quickly find specific inventory, borrowing, or damage records, especially when the number of records increases.
 - **Single-Item Borrowing:** The system only allows one laboratory item to be recorded per borrowing transaction.
 - **Limited Record Management:** Additional tools for managing and reviewing records may still be added to improve the system.
+- Limited to Biology Laboratory Use: The system is specifically designed for biology laboratory equipment and supplies and may not fully support the requirements of other laboratory types.
+- Single-Laboratory Management: The system is intended for only one laboratory and does not support managing inventory and transactions across multiple laboratory locations.
 
 These limitations may be addressed in future improvements to make the system more complete, visually appealing, and efficient.
 
