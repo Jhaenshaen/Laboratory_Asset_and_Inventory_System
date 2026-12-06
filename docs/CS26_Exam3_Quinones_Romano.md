@@ -28,7 +28,7 @@ To address these problems, the Laboratory Asset and Inventory System provides an
 
 **Purpose**
 
-The purpose of this project is to develop a Laboratory Asset and Inventory System that helps laboratory staff manage laboratory items and borrowing transactions more efficiently. It aims to replace manual recordkeeping with an organized digital system that stores student information, inventory records, borrowing and returning transactions, and damaged item records. Through the use of Python, SQLite, and PyQt, the system provides a user-friendly interface while keeping records organized and accessible.
+The purpose of this project is to develop a Laboratory Asset and Inventory System specifically designed for a biology laboratory to help laboratory staff manage laboratory items and borrowing transactions more efficiently. It aims to replace manual recordkeeping with an organized digital system that stores student information, inventory records, borrowing and returning transactions, and damaged item records related to biology laboratory equipment and supplies. It also incorporates CRUD (Create, Read, Update, and Delete) operations, allowing staff to easily add, view, modify, and remove records when necessary. Through the use of Python, SQLite, and PyQt5, the system provides a user-friendly interface while keeping records organized, accessible, and easier to manage.
 
 **Objectives**
 
