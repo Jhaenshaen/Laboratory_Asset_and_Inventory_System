@@ -4,7 +4,7 @@ from PyQt5.QtGui import QColor # To set the colors used in the system.
 from PyQt5.QtWidgets import (
     QComboBox, QDialog, QFormLayout, QGroupBox, QHBoxLayout,
     QCompleter, QInputDialog, QLabel, QLineEdit, QMainWindow, QMessageBox, QPushButton,
-    QSpinBox, QTableWidget, QTableWidgetItem, QTabWidget, QVBoxLayout, QWidget
+    QSpinBox, QTableWidget, QTableWidgetItem, QTabWidget, QVBoxLayout, QWidget 
 ) # Used to create the application's interface.
 
 from src.database.database import DatabaseError
@@ -189,11 +189,18 @@ class StudentPickerDialog(QDialog):
         self.table.setHorizontalHeaderLabels(["Student ID", "Full name", "Email", "Program"])
         choose = QPushButton("Use Selected Student")
         new_student = QPushButton("Register New Student")
+        update_student = QPushButton("Update")
+        delete_student = QPushButton("Delete")
         choose.clicked.connect(self.choose_student)
         new_student.clicked.connect(self.register_student)
+        update_student.clicked.connect(self.update_selected_student)
+        delete_student.clicked.connect(self.delete_selected_student)
         buttons = QHBoxLayout()
         buttons.addWidget(choose)
         buttons.addWidget(new_student)
+        buttons.addStretch()
+        buttons.addWidget(update_student)
+        buttons.addWidget(delete_student)
         layout = QVBoxLayout(self)
         layout.addWidget(QLabel("<h3>Student ID Search</h3>"))
         layout.addWidget(self.search)
@@ -217,6 +224,62 @@ class StudentPickerDialog(QDialog):
             return
         self.student = self.service.get_student(int(sid))
         self.accept()
+
+    # Edit the selected student's information.
+    def update_selected_student(self):
+        sid = selected_id(self.table)
+        if sid is None:
+            QMessageBox.information(self, "Select student", "Select a student record first.")
+            return
+        student = self.service.get_student(int(sid))
+        if student is None:
+            self.refresh()
+            QMessageBox.warning(self, "Record not found", "The selected student no longer exists.")
+            return
+
+        dialog = QDialog(self)
+        dialog.setWindowTitle("Update Student")
+        name, email, program = QLineEdit(student.full_name), QLineEdit(student.email), QLineEdit(student.program)
+        form = QFormLayout(dialog)
+        form.addRow("Student ID:", QLabel(str(student.id)))
+        form.addRow("Full name:", name)
+        form.addRow("Email:", email)
+        form.addRow("Program:", program)
+        save = QPushButton("Save Changes")
+        form.addRow(save)
+
+        def save_changes():
+            try:
+                self.service.update_student(student.id, name.text(), email.text(), program.text())
+            except ERRORS as error:
+                QMessageBox.warning(dialog, "Cannot update", str(error))
+                return
+            self.refresh()
+            QMessageBox.information(dialog, "Update Successful", "Student record successfully updated.")
+            dialog.accept()
+
+        save.clicked.connect(save_changes)
+        dialog.exec_()
+
+    # Delete the selected student after confirmation.
+    def delete_selected_student(self):
+        sid = selected_id(self.table)
+        if sid is None:
+            QMessageBox.information(self, "Select student", "Select a student record first.")
+            return
+        reply = QMessageBox.question(
+            self, "Delete Student",
+            f"Are you sure you want to delete student ID {sid}?",
+            QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
+        if reply != QMessageBox.Yes:
+            return
+        try:
+            self.service.delete_student(int(sid))
+        except ERRORS as error:
+            QMessageBox.warning(self, "Cannot delete", str(error))
+            return
+        self.refresh()
+        QMessageBox.information(self, "Delete Successful", "Student record successfully deleted.")
 
     # Open a form for adding a new student.
     def register_student(self):
@@ -335,8 +398,17 @@ class MainWindow(QMainWindow):
         self.borrowings_table = make_table()
         layout.addWidget(self.borrowings_table, 1)
         return_button = QPushButton("Return Selected Borrowing")
+        update_button = QPushButton("Update")
+        delete_button = QPushButton("Delete")
         return_button.clicked.connect(self.on_return)
-        layout.addWidget(return_button)
+        update_button.clicked.connect(self.on_update_borrowing)
+        delete_button.clicked.connect(self.on_delete_borrowing)
+        action_row = QHBoxLayout()
+        action_row.addWidget(return_button)
+        action_row.addStretch()
+        action_row.addWidget(update_button)
+        action_row.addWidget(delete_button)
+        layout.addLayout(action_row)
         return tab
     
     # Create the tab that displays damaged items.
@@ -347,8 +419,17 @@ class MainWindow(QMainWindow):
         self.damages_table = make_table()
         layout.addWidget(self.damages_table)
         replace = QPushButton("Mark Selected as Replaced")
+        update_button = QPushButton("Update")
+        delete_button = QPushButton("Delete")
         replace.clicked.connect(self.on_replace)
-        layout.addWidget(replace)
+        update_button.clicked.connect(self.on_update_damage)
+        delete_button.clicked.connect(self.on_delete_damage)
+        action_row = QHBoxLayout()
+        action_row.addWidget(replace)
+        action_row.addStretch()
+        action_row.addWidget(update_button)
+        action_row.addWidget(delete_button)
+        layout.addLayout(action_row)
         return tab
 
     # Create the tab for adding and viewing laboratory items.
@@ -374,6 +455,15 @@ class MainWindow(QMainWindow):
         layout.addWidget(QLabel("<b>Current Inventory</b>"))
         self.inventory_table = make_table()
         layout.addWidget(self.inventory_table, 1)
+        update_button = QPushButton("Update")
+        delete_button = QPushButton("Delete")
+        update_button.clicked.connect(self.on_update_item)
+        delete_button.clicked.connect(self.on_delete_item)
+        action_row = QHBoxLayout()
+        action_row.addStretch()
+        action_row.addWidget(update_button)
+        action_row.addWidget(delete_button)
+        layout.addLayout(action_row)
         return tab
 
     # Open the student search window and save the selected student.
@@ -554,6 +644,179 @@ class MainWindow(QMainWindow):
             "Damaged item successfully replaced and returned to inventory!"
         )
 
+    # Change the expected return date of the selected borrowing.
+    def on_update_borrowing(self):
+        borrowing_id = selected_id(self.borrowings_table)
+        if not borrowing_id:
+            self.error("Select a borrowing record first.")
+            return
+        borrowing = self.service.get_borrowing(int(borrowing_id))
+        if borrowing is None:
+            self.refresh_borrowings()
+            self.error("Borrowing record not found.")
+            return
+        current = borrowing.expected_return_date.isoformat()
+        new_date, ok = QInputDialog.getText(
+            self, "Update Borrowing", "New expected return date (YYYY-MM-DD):",
+            QLineEdit.Normal, current)
+        if not ok:
+            return
+        try:
+            self.service.update_due_date(int(borrowing_id), new_date.strip())
+        except ERRORS as error:
+            self.error(str(error))
+            return
+        self.refresh_borrowings()
+        QMessageBox.information(self, "Update Successful", "Borrowing record successfully updated.")
+
+    # Delete a borrowing that has not had any items returned.
+    def on_delete_borrowing(self):
+        borrowing_id = selected_id(self.borrowings_table)
+        if not borrowing_id:
+            self.error("Select a borrowing record first.")
+            return
+        reply = QMessageBox.question(
+            self, "Delete Borrowing",
+            f"Are you sure you want to delete borrowing ID {borrowing_id}? "
+            "Its borrowed stock will be restored.",
+            QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
+        if reply != QMessageBox.Yes:
+            return
+        try:
+            self.service.delete_borrowing(int(borrowing_id))
+        except ERRORS as error:
+            self.error(str(error))
+            return
+        self.refresh_all()
+        QMessageBox.information(self, "Delete Successful", "Borrowing record successfully deleted.")
+
+    # Edit the selected pending damage record.
+    def on_update_damage(self):
+        damage_id = selected_id(self.damages_table)
+        if not damage_id:
+            self.error("Select a damage record first.")
+            return
+        damage = self.service.get_damage(int(damage_id))
+        if damage is None:
+            self.refresh_damages()
+            self.error("Damage record not found.")
+            return
+        if damage.replacement_status != DamageRecord.PENDING:
+            self.error("A replaced damage record cannot be edited.")
+            return
+
+        dialog = QDialog(self)
+        dialog.setWindowTitle("Update Damage Record")
+        quantity = QSpinBox()
+        quantity.setRange(1, 100000)
+        quantity.setValue(damage.quantity_damaged)
+        assessment = QLineEdit(damage.assessment)
+        form = QFormLayout(dialog)
+        form.addRow("Quantity damaged:", quantity)
+        form.addRow("Damage assessment:", assessment)
+        save = QPushButton("Save Changes")
+        form.addRow(save)
+
+        def save_changes():
+            try:
+                self.service.update_damage(int(damage_id), quantity.value(), assessment.text())
+            except ERRORS as error:
+                QMessageBox.warning(dialog, "Cannot update", str(error))
+                return
+            self.refresh_damages()
+            QMessageBox.information(dialog, "Update Successful", "Damage record successfully updated.")
+            dialog.accept()
+
+        save.clicked.connect(save_changes)
+        dialog.exec_()
+
+    # Delete a selected pending damage record after confirmation.
+    def on_delete_damage(self):
+        damage_id = selected_id(self.damages_table)
+        if not damage_id:
+            self.error("Select a damage record first.")
+            return
+        reply = QMessageBox.question(
+            self, "Delete Damage Record",
+            f"Are you sure you want to delete damage record {damage_id}?",
+            QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
+        if reply != QMessageBox.Yes:
+            return
+        try:
+            self.service.delete_damage(int(damage_id))
+        except ERRORS as error:
+            self.error(str(error))
+            return
+        self.refresh_all()
+        QMessageBox.information(self, "Delete Successful", "Damage record successfully deleted.")
+
+    # Edit the selected inventory item's descriptive information.
+    def on_update_item(self):
+        item_id = selected_id(self.inventory_table)
+        if not item_id:
+            self.error("Select an inventory item first.")
+            return
+        item = self.service.get_item(int(item_id))
+        if item is None:
+            self.refresh_inventory()
+            self.error("Inventory item not found.")
+            return
+        category_names = self.category_names()
+
+        dialog = QDialog(self)
+        dialog.setWindowTitle("Update Inventory Item")
+        name = QLineEdit(item.name)
+        category = QComboBox()
+        category.setEditable(True)
+        category.addItems(sorted(set(category_names.values())))
+        category.setCurrentText(category_names.get(item.category_id, item.category_id))
+        unit = QLineEdit(item.unit)
+        form = QFormLayout(dialog)
+        form.addRow("Item ID:", QLabel(str(item.item_id)))
+        form.addRow("Item name:", name)
+        form.addRow("Category:", category)
+        form.addRow("Unit:", unit)
+        form.addRow("Available quantity:", QLabel(str(item.quantity_available)))
+        form.addRow("Total quantity:", QLabel(str(item.total_quantity)))
+        save = QPushButton("Save Changes")
+        form.addRow(save)
+
+        def save_changes():
+            category_name = category.currentText().strip()
+            try:
+                category_record = self.service.get_or_create_category(category_name)
+                self.service.update_item(item.item_id, category_record.category_id,
+                                         name.text().strip(), unit.text().strip())
+            except ERRORS as error:
+                QMessageBox.warning(dialog, "Cannot update", str(error))
+                return
+            self.refresh_all()
+            QMessageBox.information(dialog, "Update Successful", "Inventory item successfully updated.")
+            dialog.accept()
+
+        save.clicked.connect(save_changes)
+        dialog.exec_()
+
+    # Delete a selected inventory item after confirmation.
+    def on_delete_item(self):
+        item_id = selected_id(self.inventory_table)
+        if not item_id:
+            self.error("Select an inventory item first.")
+            return
+        reply = QMessageBox.question(
+            self, "Delete Inventory Item",
+            f"Are you sure you want to delete item ID {item_id}?",
+            QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
+        if reply != QMessageBox.Yes:
+            return
+        try:
+            self.service.delete_item(int(item_id))
+        except ERRORS as error:
+            self.error(str(error))
+            return
+        self.refresh_all()
+        QMessageBox.information(self, "Delete Successful", "Inventory item successfully deleted.")
+
     # Add a new item to the laboratory inventory.
     def on_add_item(self):
         try:
@@ -592,3 +855,4 @@ class MainWindow(QMainWindow):
     def closeEvent(self, event):
         # The prototype called save_data(). Every action is already saved to SQLite.
         event.accept()
+   
