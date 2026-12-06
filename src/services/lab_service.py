@@ -16,6 +16,7 @@ class LabService:
     # Add a new student after checking the information and saving it to the database.
     def add_student(self, student_id, full_name, email, program):
         """Same checks and messages as add_student() in the prototype."""
+        student_id = clean_whole_number(student_id, "ID", 1, digits=6)
         student_id = str(student_id).strip()
         if not student_id:
             raise ValueError("School-issued student ID is required.")
