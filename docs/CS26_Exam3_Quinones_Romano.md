@@ -32,16 +32,10 @@ The purpose of this project is to develop a Laboratory Asset and Inventory Syste
 
 **Objectives**
 
-1. To develop a system that stores and manages student, staff, laboratory item, borrowing, and damage records using an SQLite database.
-2. To provide a staff login and registration feature to manage access to the system.
-3. To allow laboratory staff to search student records and register new students when necessary.
-4. To enable staff to add laboratory items and monitor their available and total quantities.
-5. To record borrowing and returning transactions while automatically updating item quantities.
-6. To record damaged items and track their replacement status.
-7. To apply object-oriented programming principles to organize the system's classes, data, and operations.
-8. To provide a graphical user interface that validates user input and displays appropriate confirmation and error messages.
-9. To implement CRUD (Create, Read, Update, and Delete) operations to allow laboratory staff to add, view, update, and delete records in the system.
-
+1. To develop a system that uses an SQLite database to store and manage student, staff, laboratory item, borrowing, returning, and damage records.
+2. To allow laboratory staff to digitally record and manage laboratory inventory, borrowing, returning, and damaged item transactions.
+3. To implement CRUD (Create, Read, Update, and Delete) operations for managing system records.
+4. To apply object-oriented programming principles in developing the system and organize its data and operations through a graphical user interface.
 ### 2.3 Input–Process–Output
 
 | Input | Process | Output |
