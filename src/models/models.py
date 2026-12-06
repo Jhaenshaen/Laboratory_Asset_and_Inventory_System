@@ -8,13 +8,13 @@ from datetime import date
 EMAIL_PATTERN = re.compile(r"^[\w.+-]+@[\w-]+(\.[\w-]+)+$")
 
 # Remove extra spaces and check that the text is not empty.
-def clean_text(value, label):
+def clean_text(value, label, letters_only=False):
     text = str(value).strip()
 
     if not text:
         raise ValueError(f"{label} is required.")
 
-    if not all(char.isalpha() or char.isspace() for char in text):
+    if letters_only and not all(char.isalpha() or char.isspace() for char in text):
         raise ValueError(f"{label} must contain letters only.")
 
     return text
