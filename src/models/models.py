@@ -7,11 +7,13 @@ from datetime import date
 # Set the pattern used to check email addresses.
 EMAIL_PATTERN = re.compile(r"^[\w.+-]+@[\w-]+(\.[\w-]+)+$")
 
-# Remove extra spaces and check that the text is not empty.
+# Remove extra spaces and check that the text is not empty and contains letters.
 def clean_text(value, label):
     value = str(value).strip()
-    if value == "":
-        raise ValueError(f"{label} cannot be empty.")
+    if not value:
+        raise ValueError(f"{label} is required.")
+    if not any(char.isalpha() for char in value):
+        raise ValueError(f"{label} must contain letters.")
     return value
 
 
