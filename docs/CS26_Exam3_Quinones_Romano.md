@@ -556,22 +556,37 @@ The major functions of the Laboratory Asset and Inventory System are presented i
 
 ## 8. Testing, Debugging, and Results
 
-| Test ID | Feature | Input / Precondition | Expected Result | Observed Actual Result | Status | Supporting Evidence |
+| Test ID | Feature | Input / Precondition | Expected Result | Observed Actual Result | Status | Evidence |
 |---|---|---|---|---|---|---|
-| TC-01 | Staff Login | Enter a valid Staff ID and password. | The system authenticates the staff and displays the main dashboard. | To be filled in after testing. | Pass | Figure 8.1 |
-| TC-02 | Student Registration | Enter valid student information in the registration form. | The student record is successfully saved and displayed in the student list. | To be filled in after testing. | Pass | Figure 8.2 |
-| TC-03 | Inventory Management | Add a laboratory item with valid details and quantity. | The new item is saved and displayed in the inventory list. | To be filled in after testing. | Pass | Figure 8.3 |
-| TC-04 | Borrowing Transaction | Select a registered student and an available item. Enter a borrowing quantity within the available stock. | The borrowing record is saved, and the available inventory quantity is reduced accordingly. | To be filled in after testing. | Pass | Figure 8.4 |
-| TC-05 | Borrowing Validation | Attempt to borrow an item with a quantity greater than the available stock. | The system displays an appropriate warning and prevents the invalid transaction. | To be filled in after testing. | Pass | Figure 8.5 |
+| TC-01 | Staff Login | Enter a valid Staff ID and password. | Main window opens. | Login accepted; main window showed the signed-in staff name and all three tabs. | Pass | Figure 8.1 |
+| TC-02 | Student Registration | Register Mark Villanueva. | Student saved and listed. | Registration Successful appeared; Mark Villanueva was listed. | Pass | Figure 8.2 |
+| TC-03 | Inventory Management | Add Distilled Water (Consumables, 60, liters). | Item saved and listed. | Item listed with Available 60 and Total 60. | Pass | Figure 8.3 |
+| TC-04 | Borrowing Transaction | Borrow 8 Distilled Water for 1 day for Mark Villanueva. | Record saved; stock reduced. | Borrowing recorded; Available fell from 60 to 52. | Pass | Figure 8.4 |
+| TC-05 | Borrowing Validation | Borrow 60 Distilled Water when only 52 are available. | Warning; nothing saved. | "Not enough stock. Only 52 available." appeared; no record saved. | Pass | Figure 8.5 |
+| TC-06 | Update Student | Change Mark Villanueva Program to BS Chemistry. | Record updated. | Update Successful appeared; new program shown. | Pass | Figure 8.6 |
+| TC-07 | Delete Student (No transaction) | Delete Angela Mae and confirm. | Prompt, then record removed. | Prompt shown; Delete Successful; record removed. | Pass | Figure 8.7 |
+| TC-08 | Delete Student (With transaction) | Delete Mark Villanueva, who has a borrowing. | Deletion refused. | "Cannot delete" warning; record kept. | Pass | Figure 8.8 |
+| TC-09 | Update Borrowing | Select Borrowing 10, click Update, and change the due date from 2026-12-07 to 2026-12-09. | Due date updated. | Update Successful appeared; the Due column showed 2026-12-09. | Pass | Figure 8.9 |
+| TC-10 | Delete Borrowing | Borrow 2 Ethanol 70% for Keziah Cafe, then delete that borrowing and confirm. | Record removed; stock restored. | Delete Successful; Ethanol 70% Available returned from 48 to 50. | Pass | Figure 8.10 |
+| TC-11 | Update Item | Add Graduated Cylinder 100 mL (Glassware, 15, pieces), then rename it to Graduated Cylinder 250 mL. | Item updated. | Update Successful appeared; the new name was shown in the inventory table. | Pass | Figure 8.11 |
+| TC-12 | Delete Item, Unused | Delete Graduated Cylinder 250 mL and confirm. | Prompt, then item removed. | Delete Successful; the item was no longer listed. | Pass | Figure 8.12 |
+| TC-13 | Delete Item, In Use | Delete Test Tube 15 mL, which has borrowing records. | Deletion refused. | "Cannot continue" warning; Test Tube 15 mL was kept. | Pass | Figure 8.13 |
+| TC-14 | Return With Damage | Return Borrowing 10 with 2 damaged items. | Return saved; damage record created. | Return Successful; Damage 3 listed as Pending; Distilled Water Available rose from 52 to 58. | Pass | Figure 8.14 |
+| TC-15 | Update Damage | Change the assessment of Damage 3 from "Bottle leaking" to "Bottle leaking, cap missing". | Record updated. | Update Successful appeared; the new assessment was shown. | Pass | Figure 8.15 |
+| TC-16 | Replace Damaged Item | Select Damage 1 and click Mark Selected as Replaced. | Status Replaced; stock restored. | Replacement Successful; status Replaced with a resolved date; Test Tube 15 mL Available rose from 18 to 19. | Pass | Figure 8.16 |
+| TC-17 | Delete Damage | Borrow 2 Ethanol 70% for Keziah Cafe, return it with 1 damaged, then delete the new Pending damage record and confirm. | Prompt, then record removed. | Delete Successful; the record was no longer listed in the Damage tab. | Pass | Figure 8.17 |
+| TC-18 | Delete Returned Borrowing | Select Borrowing 10, click Delete, and confirm. | Deletion refused. | "Cannot continue" warning; Borrowing 10 was kept. | Pass | Figure 8.18 |
 
-No significant defects were encountered during the verification of the selected system functionality. Instead, a verification investigation was conducted to ensure that the borrowing transaction and inventory quantity update processes performed as expected.
+No significant defects were found. The tests confirmed that borrowing and returning update the stock correctly, invalid quantities are rejected, updates are saved, and deletions require confirmation and are refused for records still used by other records. The results are supported by the screenshots in the PDF (Screenshots) document.
 
 The investigation focused on the following:
 
 1. **Borrowing Record:** Checked whether the borrowing transaction was successfully saved in the database.
-2. **Inventory Quantity:** Verified whether the available inventory quantity decreased according to the quantity borrowed.
+2. **Inventory Quantity:** Verified whether the available inventory quantity decreased according to the quantity borrowed and was restored when a borrowing was deleted or an item was replaced.
 3. **Transaction Validation:** Checked whether the system prevented borrowing quantities that exceeded the available stock.
-4. **Database Consistency:** Compared the displayed records with the corresponding stored database information.
+4. **Update Operations:** Checked whether edited student, borrowing, inventory, and damage records were saved and displayed correctly after the update.
+5. **Delete Operations:** Checked whether a confirmation prompt appeared before every deletion, and whether records that are still referenced by other records (a student or item with borrowings, a returned borrowing) were protected from deletion.
+6. **Database Consistency:** Compared the displayed records with the corresponding stored database information.
 
 The verification showed that the borrowing transaction was properly recorded and the inventory quantity was updated according to the borrowed amount. The system also handled invalid borrowing quantities through its validation process. The results were supported by screenshots of the system interface and the corresponding database records. Since no defects were identified during the investigation, no corrective fixes or additional retesting were necessary. The same functionality was verified through the test cases presented in this section.
 
