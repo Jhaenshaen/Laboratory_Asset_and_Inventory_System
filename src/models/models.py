@@ -19,7 +19,7 @@ def clean_text(value, label):
 def clean_email(value):
     value = str(value).strip().lower()
     if not EMAIL_PATTERN.match(value):
-        raise ValueError("Email is not valid (example: juan@umindanao.edu.ph).")
+        raise ValueError("Email is not valid (example: juan@gmail.com).")
     return value
 
 
